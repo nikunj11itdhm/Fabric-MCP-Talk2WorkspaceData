@@ -4,7 +4,7 @@ Guidance for coding agents and contributors working in this repository.
 
 ## What this project is
 
-Fabric MCP Chatbot is a FastAPI chat app. The backend runs an Azure OpenAI tool-calling loop that uses the Fabric (Power BI) MCP
+Talk2WorkspaceData is a FastAPI chat app. The backend runs an Azure OpenAI tool-calling loop that uses the Fabric (Power BI) MCP
 server to read semantic-model schemas and run DAX, then renders a Copilot-style answer (insight, KPI cards, chart, table).
 
 ## Layout

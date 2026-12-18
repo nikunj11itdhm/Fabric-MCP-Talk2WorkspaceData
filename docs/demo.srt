@@ -1,6 +1,6 @@
 1
 00:00:00,300 --> 00:00:03,300
-Fabric MCP Chatbot: chat with your Microsoft Fabric semantic models.
+Talk2WorkspaceData: chat with your Microsoft Fabric semantic models.
 
 2
 00:00:04,000 --> 00:00:08,000

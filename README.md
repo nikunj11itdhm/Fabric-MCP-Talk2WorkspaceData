@@ -1,4 +1,4 @@
-# 💬 Fabric MCP Chatbot – Fabric Semantic Model Chatbot
+# 💬 Talk2WorkspaceData – Fabric MCP Chatbot for Semantic Models
 
 A Copilot-style chat app that answers business questions from the **Power BI / Fabric semantic models** in your
 workspace. It uses the **Fabric MCP server** to read model schemas and run DAX, and **Azure OpenAI** (Microsoft Entra ID,
@@ -54,7 +54,7 @@ table.
 
 ## 🎯 Overview
 
-Fabric MCP Chatbot lets anyone with access to a Fabric workspace ask questions such as *"Show United States sales by year with
+Talk2WorkspaceData lets anyone with access to a Fabric workspace ask questions such as *"Show United States sales by year with
 profit margin"* and get a trustworthy answer. The LLM never sees your raw data store; it only calls two read-only MCP
 tools (`GetSemanticModelSchema`, `ExecuteQuery`) as the signed-in user, so **row-level security and Build permissions
 apply**.
@@ -177,7 +177,7 @@ Confirm the account and tenant are the ones that can open the workspace. Prefer 
 
 ### Step 4: Grant Azure OpenAI Access (No Key)
 
-Fabric MCP Chatbot authenticates to Azure OpenAI with Microsoft Entra ID, so no API key is needed. Give your signed-in account
+Talk2WorkspaceData authenticates to Azure OpenAI with Microsoft Entra ID, so no API key is needed. Give your signed-in account
 the **Cognitive Services OpenAI User** role on the Azure OpenAI resource:
 
 ```powershell
