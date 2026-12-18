@@ -17,7 +17,7 @@ table.
   </a>
 </p>
 
-▶ **[Play the full demo with controls (MP4)](docs/demo.mp4)** – question → Fabric MCP → insight, KPI cards, chart and table.
+▶ **[Play the full demo with voice-over (MP4, ~2 min)](docs/demo.mp4)** – what Fabric MCP is, then question → Fabric MCP → insight, KPI cards, chart and table. The preview above is silent; the MP4 has a narrated voice-over.
   Subtitles: [demo.srt](docs/demo.srt)
 
 ---
@@ -338,8 +338,8 @@ Fabric-MCP-Talk2WorkspaceData/
 │   ├── skills.py             # Single-file skills loader (SKILL.md sections)
 │   └── visuals.py            # KPI cards / chart / table builder and follow-up suggestions
 ├── docs/
-│   ├── demo.mp4              # ~1 minute product demo
-│   ├── demo-preview.gif      # Auto-playing preview shown in this README
+│   ├── demo.mp4              # ~2 minute narrated product demo (neural voice-over)
+│   ├── demo-preview.gif      # Silent auto-playing preview shown in this README
 │   ├── demo.srt              # Subtitles for the demo
 │   └── screenshots/          # README images
 ├── skills/

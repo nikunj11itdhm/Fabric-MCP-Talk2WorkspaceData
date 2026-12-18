@@ -1,47 +1,96 @@
 1
-00:00:00,300 --> 00:00:03,300
-Talk2WorkspaceData: chat with your Microsoft Fabric semantic models.
+00:00:00,500 --> 00:00:06,654
+Business questions usually need someone who knows DAX, the data model, and where the numbers live.
 
 2
-00:00:04,000 --> 00:00:08,000
-Ask in plain English. No DAX needed.
+00:00:06,704 --> 00:00:08,680
+Talk2WorkspaceData changes that.
 
 3
-00:00:08,500 --> 00:00:14,500
-"Show United States sales by year in AdventureWorks with profit margin"
+00:00:09,760 --> 00:00:18,280
+It talks to Microsoft Fabric through MCP, the Model Context Protocol, an open standard that lets an AI app call tools in a consistent way.
 
 4
-00:00:15,500 --> 00:00:21,800
-The chatbot picks the model, reads its schema, and writes and runs DAX through the Fabric MCP server, as you.
+00:00:19,200 --> 00:00:27,462
+Fabric MCP gives the AI just what it needs: the model's schema, so it knows your real tables and measures, and a way to run a DAX query.
 
 5
-00:00:22,500 --> 00:00:27,500
-The answer is built from the real query results.
+00:00:27,512 --> 00:00:29,784
+So every number comes from your model.
 
 6
-00:00:28,000 --> 00:00:32,500
-A short insight with the key findings.
+00:00:29,834 --> 00:00:36,140
+Queries run as you, so your permissions and row-level security still apply, and everything is read-only.
 
 7
-00:00:33,000 --> 00:00:37,000
-KPI cards with the headline numbers.
+00:00:37,960 --> 00:00:39,508
+Let's see it in action.
 
 8
-00:00:37,500 --> 00:00:42,000
-A chart type chosen to suit the data.
+00:00:39,558 --> 00:00:42,288
+Just ask your question in plain English.
 
 9
-00:00:42,500 --> 00:00:47,000
-A table with the exact figures from the DAX result. The model never makes up numbers.
+00:00:42,338 --> 00:00:43,260
+No DAX needed.
 
 10
-00:00:47,500 --> 00:00:51,500
-Follow-up suggestions keep the conversation going.
+00:00:48,316 --> 00:00:51,824
+Behind the scenes, it picks the right semantic model.
 
 11
-00:00:52,500 --> 00:00:57,000
-One click turns a suggestion into your next question.
+00:00:51,874 --> 00:00:57,866
+Through Fabric MCP it reads the model's schema, writes the DAX query, and runs it, as you.
 
 12
-00:00:57,500 --> 00:01:02,500
-Ask. Visualize. Decide. FastAPI, Fabric MCP, Azure OpenAI, Entra ID, no keys.
+00:01:00,620 --> 00:01:03,590
+The answer is built from the real query results.
+
+13
+00:01:06,170 --> 00:01:07,990
+Here's the question.
+
+14
+00:01:10,780 --> 00:01:14,260
+First, a short written insight with the key findings.
+
+15
+00:01:16,620 --> 00:01:19,620
+Then, KPI cards with the headline numbers.
+
+16
+00:01:21,990 --> 00:01:26,620
+A chart type is picked to suit the data, here a line chart for the yearly trend.
+
+17
+00:01:28,970 --> 00:01:33,151
+And a table with the exact figures, straight from the query result.
+
+18
+00:01:33,201 --> 00:01:35,299
+The model only chooses the layout.
+
+19
+00:01:35,349 --> 00:01:36,940
+It never makes up numbers.
+
+20
+00:01:39,310 --> 00:01:42,400
+Follow-up suggestions keep the conversation going.
+
+21
+00:01:44,680 --> 00:01:49,310
+One click puts a suggestion into the prompt box, so you can ask the next question.
+
+22
+00:01:50,390 --> 00:01:51,894
+Talk2WorkspaceData.
+
+23
+00:01:51,944 --> 00:01:53,775
+Ask, visualize, decide.
+
+24
+00:01:53,825 --> 00:02:03,180
+Built with FastAPI, Fabric MCP and Azure OpenAI, signed in with Microsoft Entra ID, so there are no keys to manage.
+
