@@ -11,11 +11,13 @@ table.
 
 ![Welcome screen](docs/screenshots/01-welcome.png)
 
-<video src="https://github.com/nikunj11itdhm/Fabric-MCP-Talk2WorkspaceData/raw/main/docs/demo.mp4" controls muted width="100%" poster="docs/screenshots/01-welcome.png">
-  Your browser does not support embedded video. <a href="docs/demo.mp4">Download the ~1-minute demo</a>.
-</video>
+<p align="center">
+  <a href="docs/demo.mp4">
+    <img src="docs/demo-preview.gif" alt="Demo: ask a question, get an insight with KPI cards, chart and table" width="760">
+  </a>
+</p>
 
-▶ **[Open the ~1-minute demo](docs/demo.mp4)** – question → Fabric MCP → insight, KPI cards, chart and table.
+▶ **[Play the full demo with controls (MP4)](docs/demo.mp4)** – question → Fabric MCP → insight, KPI cards, chart and table.
   Subtitles: [demo.srt](docs/demo.srt)
 
 ---
@@ -337,6 +339,7 @@ Fabric-MCP-Talk2WorkspaceData/
 │   └── visuals.py            # KPI cards / chart / table builder and follow-up suggestions
 ├── docs/
 │   ├── demo.mp4              # ~1 minute product demo
+│   ├── demo-preview.gif      # Auto-playing preview shown in this README
 │   ├── demo.srt              # Subtitles for the demo
 │   └── screenshots/          # README images
 ├── skills/
