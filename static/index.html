@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabric MCP Chatbot – Fabric Insights</title>
+<style>
+  :root {
+    --bg:#faf9f8; --panel:#ffffff; --line:#e1dfdd; --text:#242424; --muted:#616161;
+    --brand:#5b5fc7; --user:#e8ebfa; --hover:#f0f0f0;
+    --grad:linear-gradient(135deg,#4f6bed 0%,#7f4fe0 45%,#d65db1 100%);
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body { font:14px/1.55 "Segoe UI Variable","Segoe UI",system-ui,sans-serif; color:var(--text); display:flex; background:
+    radial-gradient(1200px 500px at 85% -10%, #e9e6fb 0%, transparent 60%),
+    radial-gradient(900px 400px at 10% 0%, #e4f0fb 0%, transparent 55%), var(--bg); }
+
+  /* ---------- left rail ---------- */
+  nav { width:268px; flex:none; display:flex; flex-direction:column; padding:14px 12px; border-right:1px solid var(--line); background:rgba(255,255,255,.65); backdrop-filter:blur(8px); }
+  .brand { display:flex; align-items:center; gap:10px; padding:4px 8px 14px; font-weight:600; font-size:16px; }
+  .logo { width:28px; height:28px; border-radius:8px; background:var(--grad); display:grid; place-items:center; flex:none; }
+  .logo svg { width:16px; height:16px; fill:#fff; }
+  .newchat { display:flex; align-items:center; gap:8px; width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:999px; background:var(--panel); font:inherit; font-weight:600; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .newchat:hover { background:var(--hover); }
+  nav h2 { margin:20px 8px 6px; font-size:12px; font-weight:600; color:var(--muted); }
+  #models { overflow:auto; flex:1; }
+  .model { display:flex; gap:8px; align-items:flex-start; padding:7px 8px; border-radius:8px; font-size:13px; cursor:pointer; }
+  .model:hover { background:var(--hover); }
+  .model::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--grad); margin-top:6px; flex:none; }
+  .ws { font-size:11px; color:var(--muted); padding:8px; word-break:break-all; border-top:1px solid var(--line); margin-top:8px; }
+
+  /* ---------- main ---------- */
+  main { flex:1; min-width:0; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:12px 24px; }
+  header .title { font-weight:600; color:var(--muted); }
+  .pill { font-size:12px; border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:3px 12px 3px 8px; color:var(--muted); display:inline-flex; align-items:center; gap:6px; }
+  .mf { width:16px; height:16px; flex:none; }
+  nav h2 { display:flex; align-items:center; gap:6px; }
+  .powered { display:inline-flex; align-items:center; gap:8px; margin:-12px 0 28px; padding:6px 14px; border:1px solid var(--line); border-radius:999px; background:var(--panel); font-size:13px; color:var(--muted); }
+  .powered .mf { width:20px; height:20px; }
+  #scroll { flex:1; overflow:auto; scroll-behavior:smooth; }
+  .col { max-width:780px; margin:0 auto; padding:0 24px; }
+
+  /* empty state */
+  #welcome { padding-top:9vh; text-align:center; }
+  #welcome .logo { width:56px; height:56px; border-radius:16px; margin:0 auto 18px; }
+  #welcome .logo svg { width:30px; height:30px; }
+  #welcome h1 { font-size:32px; font-weight:600; margin:0 0 6px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #welcome p { margin:0 0 28px; color:var(--muted); font-size:16px; }
+  .cards { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; text-align:left; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; font:inherit; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.05); transition:.15s; }
+  .card:hover { box-shadow:0 6px 18px rgba(91,95,199,.18); transform:translateY(-1px); border-color:#c7c9f0; }
+  .card b { display:block; font-size:13px; color:var(--brand); margin-bottom:2px; }
+
+  /* messages */
+  .turn { padding:14px 0; }
+  .user { display:flex; justify-content:flex-end; }
+  .user .bubble { background:var(--user); border-radius:14px 14px 4px 14px; padding:10px 14px; max-width:78%; white-space:pre-wrap; }
+  .bot { display:flex; gap:12px; }
+  .bot .logo { width:26px; height:26px; border-radius:50%; margin-top:2px; }
+  .bot .logo svg { width:14px; height:14px; }
+  .bot .body { flex:1; min-width:0; }
+  .bot .who { font-weight:600; font-size:13px; margin-bottom:4px; }
+  .body p { margin:6px 0; }
+  .body ul { margin:6px 0; padding-left:22px; }
+  .body .tablewrap { overflow-x:auto; margin:10px 0; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+  .body table { border-collapse:collapse; width:100%; font-size:13px; }
+  .body th, .body td { padding:8px 12px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .body th { background:#f5f5f5; font-weight:600; }
+  .body tr:last-child td { border-bottom:0; }
+  .body code { background:#f0f0f5; padding:1px 5px; border-radius:4px; font:12.5px Consolas,monospace; }
+
+  /* KPI cards, chart + table cards (M365 Copilot style) */
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:14px 0 4px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:0 1px 3px rgba(0,0,0,.05); position:relative; overflow:hidden; }
+  .kpi::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--grad); }
+  .kpi .v { font-size:26px; font-weight:600; letter-spacing:-.5px; line-height:1.2; }
+  .kpi .l { font-size:12px; color:var(--muted); margin-top:2px; }
+  .vcard { background:var(--panel); border:1px solid var(--line); border-radius:14px; margin:12px 0; box-shadow:0 1px 3px rgba(0,0,0,.05); overflow:hidden; }
+  .vcard .vh { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px 0; font-weight:600; font-size:13.5px; }
+  .vcard .vb { padding:8px 12px 12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:12px; font-weight:400; font-size:12px; color:var(--muted); }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  svg.chart { width:100%; height:auto; display:block; }
+  svg.chart text { font:11px "Segoe UI",sans-serif; fill:#616161; }
+  svg.chart .grid { stroke:#ededed; stroke-width:1; }
+  svg.chart .bar { transition:opacity .15s; } svg.chart .bar:hover { opacity:.8; }
+  .vcard .tablewrap { margin:0; border:0; border-radius:0; }
+  .vcard th { position:sticky; top:0; }
+  .body pre { background:#1f1f2e; color:#e8e8f0; padding:12px 14px; border-radius:10px; overflow:auto; }
+  .body pre code { background:none; color:inherit; padding:0; }
+  .error .body { color:#a4262c; }
+
+  .actions { display:flex; gap:4px; margin-top:6px; }
+  .actions button { border:0; background:none; border-radius:6px; padding:4px 8px; color:var(--muted); cursor:pointer; font:inherit; font-size:12px; display:flex; align-items:center; gap:4px; }
+  .actions button:hover { background:var(--hover); color:var(--text); }
+  .actions button.on { color:var(--brand); }
+
+  details.work { margin-top:8px; font-size:12.5px; }
+  details.work summary { cursor:pointer; color:var(--muted); list-style:none; display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border:1px solid var(--line); border-radius:999px; background:var(--panel); }
+  details.work summary::-webkit-details-marker { display:none; }
+  details.work .step { margin-top:8px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  details.work .step b { color:var(--brand); }
+  details.work pre { margin:6px 0 0; max-height:180px; overflow:auto; background:#f7f7fb; color:var(--text); font-size:12px; white-space:pre-wrap; word-break:break-word; }
+  details.work .bad b { color:#a4262c; }
+
+  /* follow-up suggestions */
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; background:var(--panel); color:var(--text); border:1px solid #c7c9f0; border-radius:999px; padding:6px 14px; font:inherit; font-size:13px; cursor:pointer; text-align:left; transition:.12s; }
+  .chip::before { content:"✦"; color:var(--brand); font-size:12px; }
+  .chip:hover { background:#eef0ff; border-color:var(--brand); }
+
+  .typing { display:inline-flex; align-items:center; gap:10px; color:var(--muted); }
+  .dots span { display:inline-block; width:7px; height:7px; margin-right:3px; border-radius:50%; background:var(--grad); animation:bl 1.2s infinite ease-in-out both; }
+  .dots span:nth-child(2) { animation-delay:.15s; } .dots span:nth-child(3) { animation-delay:.3s; }
+  @keyframes bl { 0%,80%,100% { transform:scale(.5); opacity:.4; } 40% { transform:scale(1); opacity:1; } }
+
+  /* ---------- composer ---------- */
+  footer { padding:8px 24px 14px; }
+  .composer { max-width:780px; margin:0 auto; background:var(--panel); border:1px solid var(--line); border-radius:20px; box-shadow:0 4px 16px rgba(0,0,0,.08); padding:10px 12px 8px 18px; display:flex; align-items:flex-end; gap:8px; position:relative; }
+  .composer:focus-within { border-color:transparent; box-shadow:0 0 0 2px #7f4fe0, 0 6px 20px rgba(127,79,224,.2); }
+  textarea { flex:1; border:0; outline:0; resize:none; font:inherit; font-size:15px; background:none; max-height:160px; padding:6px 0; line-height:1.5; }
+  .send { width:36px; height:36px; border-radius:50%; border:0; background:var(--grad); color:#fff; cursor:pointer; display:grid; place-items:center; flex:none; }
+  .send:disabled { background:#d2d0ce; cursor:default; }
+  .send svg { width:18px; height:18px; fill:#fff; }
+  .note { text-align:center; font-size:11.5px; color:var(--muted); margin-top:8px; }
+
+  @media (max-width:820px) { nav { display:none; } .cards { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div><span class="appname"></span></div>
+  <button class="newchat" id="newchat"><span style="font-size:18px;line-height:1">＋</span> New chat</button>
+  <h2><img class="mf" src="/static/assets/microsoft-fabric.svg" alt="">Semantic models</h2>
+  <div id="models"><div class="ws">Loading…</div></div>
+  <div class="ws" id="ws">Workspace: …</div>
+</nav>
+
+<main>
+  <header><span class="title">Fabric Insights</span><span class="pill" id="pill"><img class="mf" src="/static/assets/microsoft-fabric.svg" alt="Microsoft Fabric">Connected to Microsoft Fabric via MCP</span></header>
+  <div id="scroll"><div class="col" id="log">
+    <section id="welcome">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div>
+      <h1>Hi, how can I help?</h1>
+      <p>Ask questions about the semantic models in your Fabric workspace.</p>
+      <div class="powered"><img class="mf" src="/static/assets/microsoft-fabric.svg" alt="Microsoft Fabric">Powered by Microsoft Fabric MCP</div>
+      <div class="cards">
+        <button class="card"><b>Explore</b>What data is available in this workspace?</button>
+        <button class="card"><b>Sales</b>Top 5 product categories by sales in AdventureWorks</button>
+        <button class="card"><b>Trends</b>Show United States sales by year in AdventureWorks</button>
+        <button class="card"><b>People</b>Top 3 business units by active employees across all time</button>
+      </div>
+    </section>
+  </div></div>
+  <footer>
+    <form class="composer" id="form">
+      <textarea id="input" rows="1" placeholder="Ask me anything about your data…" autofocus></textarea>
+      <button class="send" id="send" title="Send" disabled><svg viewBox="0 0 24 24"><path d="M3.4 20.4l17.7-8.4L3.4 3.6 3.3 10l12 2-12 2z"/></svg></button>
+    </form>
+    <div class="note">AI-generated content may be incorrect. Answers come from your Fabric semantic models.</div>
+  </footer>
+</main>
+
+<script>
+const APP_NAME = 'Fabric MCP Chatbot';  // change the assistant's display name here
+document.querySelector('.appname').textContent = APP_NAME;
+const log = document.getElementById('log'), scroller = document.getElementById('scroll');
+const input = document.getElementById('input'), send = document.getElementById('send'), form = document.getElementById('form');
+const LOGO = '<div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div>';
+let history = [], busy = false;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inline = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+
+function markdown(src) {
+  const lines = src.split('\n'); let out = '', i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.startsWith('```')) {
+      const code = []; i++;
+      while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
+      i++; out += `<pre><code>${esc(code.join('\n'))}</code></pre>`;
+    } else if (l.trim().startsWith('|') && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || '')) {
+      const cells = r => r.trim().replace(/^\||\|$/g,'').split('|').map(c => c.trim());
+      const al = cells(lines[i + 1]).map(c => c.endsWith(':') ? 'right' : 'left');
+      out += '<div class="tablewrap"><table><thead><tr>' + cells(l).map((c, k) => `<th style="text-align:${al[k]}">${inline(c)}</th>`).join('') + '</tr></thead><tbody>';
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith('|'))
+        out += '<tr>' + cells(lines[i++]).map((c, k) => `<td style="text-align:${al[k]}">${inline(c)}</td>`).join('') + '</tr>';
+      out += '</tbody></table></div>';
+    } else if (/^\s*([-*]|\d+\.) /.test(l)) {
+      const tag = /^\s*\d+\./.test(l) ? 'ol' : 'ul'; out += `<${tag}>`;
+      while (i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i])) out += `<li>${inline(lines[i++].replace(/^\s*([-*]|\d+\.) /,''))}</li>`;
+      out += `</${tag}>`;
+    } else if (/^#{1,4} /.test(l)) {
+      out += `<p><b>${inline(l.replace(/^#+ /,''))}</b></p>`; i++;
+    } else { out += l.trim() ? `<p>${inline(l)}</p>` : ''; i++; }
+  }
+  return out;
+}
+
+const bottom = () => scroller.scrollTo({ top: scroller.scrollHeight });
+function hideWelcome() { const w = document.getElementById('welcome'); if (w) w.remove(); }
+
+function addUser(text) {
+  hideWelcome();
+  const d = document.createElement('div'); d.className = 'turn user';
+  d.innerHTML = `<div class="bubble">${esc(text)}</div>`; log.appendChild(d); bottom();
+}
+function addBot(html, cls = '') {
+  const d = document.createElement('div'); d.className = `turn bot ${cls}`;
+  d.innerHTML = `${LOGO}<div class="body"><div class="who">${APP_NAME}</div><div class="content">${html}</div></div>`;
+  log.appendChild(d); bottom(); return d;
+}
+
+function workHtml(steps) {
+  if (!steps || !steps.length) return '';
+  const names = { list_semantic_models:'Listed semantic models', load_skill:'Loaded model guidance', GetSemanticModelSchema:'Read model schema', ExecuteQuery:'Ran DAX query', GenerateQuery:'Generated DAX query' };
+  return `<details class="work"><summary>✦ Show how I got this (${steps.length} steps)</summary>` + steps.map(s => {
+    const dax = s.arguments && s.arguments.daxQueries ? s.arguments.daxQueries.join('\n\n') : JSON.stringify(s.arguments);
+    return `<div class="step ${s.error ? 'bad' : ''}"><b>${esc(names[s.tool] || s.tool)}</b>${s.tool === 'ExecuteQuery' ? `<pre>${esc(dax)}</pre>` : ''}<pre>${esc(s.result)}</pre></div>`;
+  }).join('') + '</details>';
+}
+const PALETTE = ['#5b5fc7','#0f6cbd','#c239b3','#13a10e','#f7630c','#00a5b5'];
+
+function fmtVal(v, f, compact) {
+  if (v === null || v === undefined) return '–';
+  if (typeof v !== 'number') return String(v);
+  const [k, arg] = (f || 'number').split(':');
+  if (k === 'text') return String(v);
+  if (k === 'percent') return (v * 100).toLocaleString('en', { maximumFractionDigits: 1 }) + '%';
+  const a = Math.abs(v);
+  const useCompact = k === 'compact' || (compact && a >= 1000);
+  const s = a.toLocaleString('en', useCompact ? { notation: 'compact', maximumFractionDigits: 2 } : { maximumFractionDigits: Number.isInteger(a) ? 0 : 2 });
+  return (v < 0 ? '-' : '') + (k === 'currency' ? (arg || '$') : '') + s;
+}
+const short = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+
+function kpisHtml(kpis) {
+  if (!kpis || !kpis.length) return '';
+  return '<div class="kpis">' + kpis.map(k => `<div class="kpi"><div class="v">${esc(fmtVal(k.value, k.format, true))}</div><div class="l">${esc(k.label)}</div></div>`).join('') + '</div>';
+}
+
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+
+function columnSvg(c) {
+  const W = 680, H = 280, L = 62, R = 14, T = 14, B = c.labels.length > 7 ? 70 : 38, n = c.labels.length, S = c.series.length;
+  const all = c.series.flatMap(s => s.values).filter(v => v !== null);
+  const max = niceMax(Math.max(0, ...all)), min = Math.min(0, ...all) < 0 ? -niceMax(-Math.min(...all)) : 0;
+  const y = v => T + (H - T - B) * (1 - (v - min) / (max - min));
+  const gw = (W - L - R) / n, bw = Math.min(46, (gw * 0.7) / S);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = min + (max - min) * i / 4; g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${esc(fmtVal(v, c.format, true))}</text>`; }
+  c.labels.forEach((lab, i) => {
+    const cx = L + gw * i + gw / 2, rot = n > 7;
+    g += `<text x="${cx}" y="${H - B + 16}" text-anchor="${rot ? 'end' : 'middle'}" ${rot ? `transform="rotate(-35 ${cx} ${H - B + 16})"` : ''}>${esc(short(lab, rot ? 16 : 14))}</text>`;
+    c.series.forEach((s, k) => {
+      const v = s.values[i]; if (v === null) return;
+      const x = cx - (bw * S) / 2 + k * bw, y0 = y(0), y1 = y(v);
+      g += `<rect class="bar" x="${x + 1}" y="${Math.min(y0, y1)}" width="${bw - 2}" height="${Math.max(1, Math.abs(y0 - y1))}" rx="3" fill="${PALETTE[k % 6]}"><title>${esc(lab)} – ${esc(s.name)}: ${esc(fmtVal(v, c.format))}</title></rect>`;
+    });
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
+function barSvg(c) {
+  const s = c.series[0], n = c.labels.length, row = 30, L = 150, R = 80, W = 680, H = n * row + 12;
+  const max = Math.max(1e-9, ...s.values.filter(v => v !== null));
+  let g = '';
+  c.labels.forEach((lab, i) => {
+    const v = s.values[i] ?? 0, w = Math.max(2, (W - L - R) * Math.max(0, v) / max), y = 6 + i * row;
+    g += `<text x="${L - 10}" y="${y + 17}" text-anchor="end">${esc(short(lab, 24))}</text>` +
+      `<rect class="bar" x="${L}" y="${y + 3}" width="${w}" height="${row - 10}" rx="4" fill="${PALETTE[0]}"><title>${esc(lab)}: ${esc(fmtVal(v, c.format))}</title></rect>` +
+      `<text x="${L + w + 8}" y="${y + 17}">${esc(fmtVal(v, c.format, true))}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
+function lineSvg(c) {
+  const W = 680, H = 280, L = 62, R = 20, T = 14, B = c.labels.length > 8 ? 62 : 38, n = c.labels.length;
+  const all = c.series.flatMap(s => s.values).filter(v => v !== null);
+  const hi = Math.max(...all), lo = Math.min(...all), max = niceMax(Math.max(0, hi)), min = lo < 0 ? -niceMax(-lo) : 0;
+  const y = v => T + (H - T - B) * (1 - (v - min) / (max - min)), x = i => L + (n === 1 ? (W - L - R) / 2 : (W - L - R) * i / (n - 1));
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = min + (max - min) * i / 4; g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${esc(fmtVal(v, c.format, true))}</text>`; }
+  const step = Math.ceil(n / 10);
+  c.labels.forEach((lab, i) => { if (i % step) return; const rot = n > 8; g += `<text x="${x(i)}" y="${H - B + 16}" text-anchor="${rot ? 'end' : 'middle'}" ${rot ? `transform="rotate(-35 ${x(i)} ${H - B + 16})"` : ''}>${esc(short(lab, 14))}</text>`; });
+  c.series.forEach((s, k) => {
+    const pts = s.values.map((v, i) => v === null ? null : [x(i), y(v), v, i]).filter(Boolean), col = PALETTE[k % 6];
+    if (!pts.length) return;
+    if (S1(c)) g += `<path d="M${pts[0][0]},${y(0)} L${pts.map(p => p.slice(0, 2).join(',')).join(' L')} L${pts[pts.length - 1][0]},${y(0)} Z" fill="${col}" opacity=".10"/>`;
+    g += `<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}"/>`;
+    pts.forEach(p => g += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="${col}" stroke-width="2"><title>${esc(c.labels[p[3]])} – ${esc(s.name)}: ${esc(fmtVal(p[2], c.format))}</title></circle>`);
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+const S1 = c => c.series.length === 1;
+
+function pieSvg(c) {
+  const s = c.series[0], items = c.labels.map((l, i) => ({ l, v: s.values[i] })).filter(d => d.v > 0), tot = items.reduce((a, d) => a + d.v, 0);
+  if (!tot) return '';
+  const cx = 110, cy = 110, r = 96, ri = 58; let a0 = -Math.PI / 2, g = '', leg = '';
+  items.forEach((d, i) => {
+    const frac = d.v / tot, a1 = a0 + Math.min(frac, 0.9999) * 2 * Math.PI, big = a1 - a0 > Math.PI ? 1 : 0;
+    const p = (rad, a) => `${cx + rad * Math.cos(a)},${cy + rad * Math.sin(a)}`;
+    g += `<path class="bar" d="M${p(r, a0)} A${r},${r} 0 ${big} 1 ${p(r, a1)} L${p(ri, a1)} A${ri},${ri} 0 ${big} 0 ${p(ri, a0)} Z" fill="${PALETTE[i % 6]}"><title>${esc(d.l)}: ${esc(fmtVal(d.v, c.format))} (${(frac * 100).toFixed(1)}%)</title></path>`;
+    leg += `<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><i style="width:10px;height:10px;border-radius:3px;background:${PALETTE[i % 6]};flex:none"></i><span style="flex:1">${esc(short(d.l, 26))}</span><b>${(frac * 100).toFixed(1)}%</b></div>`;
+    a0 = a1;
+  });
+  return `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:8px 8px 4px"><svg class="chart" style="width:220px" viewBox="0 0 220 220">${g}<text x="${cx}" y="${cy - 2}" text-anchor="middle" style="font-size:18px;font-weight:600;fill:#242424">${esc(fmtVal(tot, c.format, true))}</text><text x="${cx}" y="${cy + 16}" text-anchor="middle">Total</text></svg><div style="flex:1;min-width:180px;font-size:13px">${leg}</div></div>`;
+}
+
+function chartHtml(c) {
+  if (!c) return '';
+  const body = { column: columnSvg, bar: barSvg, line: lineSvg, pie: pieSvg }[c.type](c);
+  if (!body) return '';
+  const legend = c.type !== 'pie' && c.type !== 'bar' && c.series.length > 1
+    ? '<div class="legend">' + c.series.map((s, i) => `<span><i style="background:${PALETTE[i % 6]}"></i>${esc(s.name)}</span>`).join('') + '</div>' : '';
+  const title = c.title || (c.series.length === 1 ? c.series[0].name : '');
+  return `<div class="vcard"><div class="vh"><span>${esc(title)}</span>${legend}</div><div class="vb">${body}</div></div>`;
+}
+
+function tableHtml(t) {
+  if (!t || !t.rows.length) return '';
+  const head = t.columns.map(c => `<th style="text-align:${c.format === 'text' ? 'left' : 'right'}">${esc(c.name)}</th>`).join('');
+  const rows = t.rows.map(r => '<tr>' + r.map((v, i) => `<td style="text-align:${t.columns[i].format === 'text' ? 'left' : 'right'}">${esc(fmtVal(v, t.columns[i].format))}</td>`).join('') + '</tr>').join('');
+  return `<div class="vcard">${t.title ? `<div class="vh"><span>${esc(t.title)}</span></div>` : ''}<div class="vb" style="padding:8px 0 0"><div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+}
+
+function visualsHtml(v) { return v ? kpisHtml(v.kpis) + chartHtml(v.chart) + tableHtml(v.table) : ''; }
+
+function chipsHtml(list) {
+  return list && list.length ? '<div class="chips">' + list.map(s => `<button type="button" class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('') + '</div>' : '';
+}
+const ACTIONS = '<div class="actions"><button data-a="copy" title="Copy">⧉ Copy</button><button data-a="up" title="Good response">👍</button><button data-a="down" title="Bad response">👎</button></div>';
+
+async function ask(text) {
+  if (busy) return;
+  busy = true; send.disabled = true;
+  document.querySelectorAll('.chips').forEach(c => c.remove());
+  history.push({ role: 'user', content: text });
+  addUser(text);
+  const wait = addBot(`<span class="typing"><span class="dots"><span></span><span></span><span></span></span>${APP_NAME} is working on it…</span>`);
+  try {
+    const r = await fetch('/api/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ messages: history }) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || r.statusText);
+    history.push({ role: 'assistant', content: data.reply });
+    wait.dataset.text = data.reply;
+    wait.querySelector('.content').innerHTML = markdown(data.reply) + visualsHtml(data.visuals) + workHtml(data.steps) + ACTIONS + chipsHtml(data.suggestions);
+  } catch (e) {
+    history.pop(); wait.classList.add('error');
+    wait.querySelector('.content').textContent = 'Sorry, something went wrong. ' + e.message;
+  } finally { busy = false; send.disabled = !input.value.trim(); bottom(); input.focus(); }
+}
+
+function grow() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; send.disabled = busy || !input.value.trim(); }
+input.addEventListener('input', grow);
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+form.addEventListener('submit', e => { e.preventDefault(); const t = input.value.trim(); if (!t || busy) return; input.value = ''; grow(); ask(t); });
+
+// follow-up chips fill the composer (user can edit, then send); welcome cards send straight away
+log.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (chip) { input.value = chip.dataset.q; grow(); input.focus(); input.setSelectionRange(input.value.length, input.value.length); return; }
+  const card = e.target.closest('.card');
+  if (card) { ask(card.lastChild.textContent.trim()); return; }
+  const btn = e.target.closest('.actions button');
+  if (btn) {
+    const turn = btn.closest('.turn');
+    if (btn.dataset.a === 'copy') { navigator.clipboard.writeText(turn.dataset.text || ''); btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = '⧉ Copy', 1500); }
+    else btn.classList.toggle('on');
+  }
+});
+
+document.getElementById('newchat').onclick = () => { if (busy) return; location.reload(); };
+
+fetch('/api/config').then(r => r.json()).then(c => document.getElementById('ws').textContent = 'Workspace: ' + c.workspace_id);
+fetch('/api/models').then(async r => {
+  const d = await r.json(), el = document.getElementById('models');
+  if (!r.ok) { el.innerHTML = `<div class="ws">${esc(d.detail)}</div>`; return; }
+  el.innerHTML = d.models.map(m => `<div class="model" data-name="${esc(m.name)}">${esc(m.name)}</div>`).join('') || '<div class="ws">No semantic models found.</div>';
+  el.querySelectorAll('.model').forEach(m => m.onclick = () => { input.value = `What can I learn from ${m.dataset.name}?`; grow(); input.focus(); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+1
+00:00:00,300 --> 00:00:03,300
+Fabric MCP Chatbot: chat with your Microsoft Fabric semantic models.
+
+2
+00:00:04,000 --> 00:00:08,000
+Ask in plain English. No DAX needed.
+
+3
+00:00:08,500 --> 00:00:14,500
+"Show United States sales by year in AdventureWorks with profit margin"
+
+4
+00:00:15,500 --> 00:00:21,800
+The chatbot picks the model, reads its schema, and writes and runs DAX through the Fabric MCP server, as you.
+
+5
+00:00:22,500 --> 00:00:27,500
+The answer is built from the real query results.
+
+6
+00:00:28,000 --> 00:00:32,500
+A short insight with the key findings.
+
+7
+00:00:33,000 --> 00:00:37,000
+KPI cards with the headline numbers.
+
+8
+00:00:37,500 --> 00:00:42,000
+A chart type chosen to suit the data.
+
+9
+00:00:42,500 --> 00:00:47,000
+A table with the exact figures from the DAX result. The model never makes up numbers.
+
+10
+00:00:47,500 --> 00:00:51,500
+Follow-up suggestions keep the conversation going.
+
+11
+00:00:52,500 --> 00:00:57,000
+One click turns a suggestion into your next question.
+
+12
+00:00:57,500 --> 00:01:02,500
+Ask. Visualize. Decide. FastAPI, Fabric MCP, Azure OpenAI, Entra ID, no keys.
