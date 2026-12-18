@@ -17,9 +17,6 @@ table.
   </a>
 </p>
 
-▶ **[Play the full demo with voice-over (MP4, ~2 min)](docs/demo.mp4)** – what Fabric MCP is, then question → Fabric MCP → insight, KPI cards, chart and table. The preview above is silent; the MP4 has a narrated voice-over.
-  Subtitles: [demo.srt](docs/demo.srt)
-
 ---
 
 ## 📋 Table of Contents
